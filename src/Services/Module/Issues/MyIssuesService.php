@@ -66,6 +66,11 @@ class MyIssuesService extends AbstractController {
                     'description'     => $issue->getTodo()->getDescription(),
                     'showOnDashboard' => $issue->getTodo()->getDisplayOnDashboard(),
                     'elements'        => $todoElements,
+                    'module' => [
+                        'id'   => $issue->getTodo()->getModule()?->getId(),
+                        'name' => $issue->getTodo()->getModule()?->getName(),
+                        'entryId' => $issue->getTodo()->getRelatedEntityId()
+                    ]
                 ];
             }
 
