@@ -113,8 +113,12 @@ composer dump-autoload --ignore-platform-reqs;
 logDebug "Setting up vendor dir rights"
 chown www-data:www-data vendor/* -R
 
+# This is especially needed when rising php / vendor package versions
+logDebug "Wiping old cache cache"
+rm -rf var/cache/*
+
 # It slowly the container boot but well it's necessary not just for initial run but each time that package will be installed
-logDebug "Clearing cache"
+logDebug "Rebuilding cache"
 $BIN_CONSOLE_PATH cache:clear && $BIN_CONSOLE_PATH cache:warmup;
 
 # This is needed only for initial run
