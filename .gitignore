@@ -13,6 +13,8 @@
 ###> symfony/webpack-encore-pack ###
 /node_modules/
 /public/build/
+/public/upload/
+config/packages/config/encryption.yaml
 ###< symfony/webpack-encore-pack ###
 
 ###> friendsofphp/php-cs-fixer ###
