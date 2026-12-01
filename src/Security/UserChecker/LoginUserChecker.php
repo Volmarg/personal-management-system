@@ -3,6 +3,7 @@
 namespace App\Security\UserChecker;
 
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Exception\DisabledException;
 use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -19,7 +20,9 @@ class LoginUserChecker implements UserCheckerInterface
      */
     public function checkPreAuth(UserInterface $user): void
     {
-        // nothing here
+        if (!$user->isEnabled()) {
+            throw new DisabledException();
+        }
     }
 
     /**
