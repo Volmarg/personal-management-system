@@ -109,7 +109,7 @@ class AppAction extends AbstractController
         }
 
         // doesn't matter if deleted or not
-        $userForEmail = $userRepo->findOneByEmail($email);
+        $userForEmail = $userRepo->findOneByEmail($email, false);
         if (!empty($userForEmail)) {
             return BaseResponse::buildBadRequestErrorResponse($this->translator->trans('security.user.register.msg.userWithEmailExists'))->toJsonResponse();
         }

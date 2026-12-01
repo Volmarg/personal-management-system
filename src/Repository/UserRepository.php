@@ -22,16 +22,23 @@ class UserRepository extends ServiceEntityRepository {
     /**
      * Will return one user for given email
      * or if no user was found then null is being returned
+     *
      * @param string $email
+     * @param bool   $onlyEnabled
+     *
      * @return User|null
      */
-    public function findOneByEmail(string $email): ?User
+    public function findOneByEmail(string $email, bool $onlyEnabled = true): ?User
     {
-        $entity = $this->findOneBy([
-           User::EMAIL_FIELD => $email,
-        ]);
+        $params = [
+            User::EMAIL_FIELD => $email,
+        ];
 
-        return $entity;
+        if ($onlyEnabled) {
+            $params['enabled'] = true;
+        }
+
+        return $this->findOneBy($params);
     }
 
     /**
