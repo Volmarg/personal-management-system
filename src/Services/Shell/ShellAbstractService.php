@@ -65,11 +65,11 @@ abstract class ShellAbstractService
         foreach ($partials as $partial) {
 
             if ($addSpaceBarPerPartial) {
-                $gluedCommand .= " " . $partial;
+                $gluedCommand .= " " . escapeshellarg((string)$partial);
                 continue;
             }
 
-            $gluedCommand .= $partial;
+            $gluedCommand .= escapeshellarg((string)$partial);
         }
 
         return $gluedCommand;
