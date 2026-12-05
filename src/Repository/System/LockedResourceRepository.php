@@ -100,7 +100,7 @@ class LockedResourceRepository extends ServiceEntityRepository
             WHERE 1
             AND type   = ?
             AND target = ?
-            AND record = ?
+            AND record = ? COLLATE utf8mb4_bin
         ";
 
         $stmt  = $connection->prepare($sql);
