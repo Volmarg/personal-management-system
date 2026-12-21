@@ -2,6 +2,7 @@
 
 namespace App\Repository\Modules\Reports;
 
+use App\Entity\Modules\Payments\MyPaymentsMonthly;
 use App\Entity\Modules\Payments\MyPaymentsOwed;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -187,6 +188,83 @@ class ReportsRepository{
         $results = $query->execute();
 
         return $results;
+    }
+
+    /**
+     * Returns top payments (limited by provided argument).
+     * Results are grouped as following:
+     * ```
+     * [
+     *   'years' => [
+     *     '2026' => [
+     *       'paymentId.1' => [
+     *         'value'       => 1234,
+     *         'paymentName' => 'XYZ',
+     *         'paymentDate' => 'Y-m-d',
+     *         'typeName'    => 'XYZ',
+     *        ],
+     *     ],
+     *   ]
+     * ]
+     * ```
+     *
+     * @param int $limit - says how many top entries per year are getting fetched
+     *
+     * @return array
+     */
+    public function fetchYearsTopEntries(int $limit): array
+    {
+        $yearsData = [];
+        $topEntriesData = [];
+        $sumPerType = [];
+
+        $yearsResult = $this->em->createQueryBuilder()
+                                  ->select("DATE_FORMAT(pm.date, '%Y') AS year")
+                                  ->from(MyPaymentsMonthly::class, 'pm')
+                                  ->where('pm.deleted = 0')
+                                  ->orderBy("pm.date", "DESC")
+                                  ->groupBy("year")
+                                  ->getQuery()
+                                  ->execute();
+
+        $yearsList = array_column($yearsResult, 'year');
+        foreach ($yearsList as $year) {
+            /** @var MyPaymentsMonthly[] $payments */
+            $payments = $this->em->createQueryBuilder()
+                                 ->select("pm")
+                                 ->from(MyPaymentsMonthly::class, 'pm')
+                                 ->where('pm.deleted = 0')
+                                 ->andWhere("DATE_FORMAT(pm.date, '%Y') = :year")
+                                 ->orderBy("pm.money", "DESC")
+                                 ->setMaxResults($limit)
+                                 ->setParameter("year", $year)
+                                 ->orderBy("pm.money", 'DESC') // that's a must, since we want top money based entries
+                                 ->getQuery()
+                                 ->getResult();
+
+            foreach ($payments as $payment) {
+                $topEntriesData[] = [
+                    'value' => $payment->getMoney(),
+                    'paymentName' => $payment->getDescription(),
+                    'paymentDate' =>$payment->getDate()->format('Y-m-d'),
+                    'typeName' => $payment->getType()->getValue(),
+                ];
+
+                $typeName = $payment->getType()->getValue();
+                if (!array_key_exists($typeName, $sumPerType)) {
+                    $sumPerType[$typeName] = 0;
+                }
+
+                $sumPerType[$typeName] += $payment->getMoney();
+            }
+
+            $yearsData[$year] = $topEntriesData;
+
+            $topEntriesData = [];
+            $sumPerType = [];
+        }
+
+        return $yearsData;
     }
 
 }
